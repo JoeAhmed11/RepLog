@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d0b">
+<meta name="description" content="REPLOG — your personal workout tracker">
+<title>REPLOG — Train with intent</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="ambient a1"></div><div class="ambient a2"></div>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="REPLOG home"><span class="brand-icon">R</span><span>REP<span class="accent">LOG</span></span></a>
+    <div class="top-right"><span class="save-indicator" id="saveIndicator"><i></i> SAVED</span><button class="round-btn" id="quickBackup" aria-label="Export backup">⇧</button></div>
+  </header>
+
+  <main>
+    <section class="screen active" id="homeScreen">
+      <div class="eyebrow"><span class="pulse"></span> YOUR TRAINING SPACE</div>
+      <div class="hero">
+        <div><h1>Show up.<br><em>Get stronger.</em></h1><p id="heroLine">Progress is built one session at a time.</p><div class="chips" id="heroChips"></div></div>
+        <div class="hero-symbol">✳</div>
+      </div>
+      <article class="next-card">
+        <div class="next-top"><span class="eyebrow">YOUR NEXT MOVE</span><span class="pill" id="cyclePill">READY</span></div>
+        <h2 id="nextTitle">Chest & Back</h2>
+        <p id="nextDescription">Chest · Back · 7 exercises</p>
+        <button class="btn primary wide" id="mainAction">Start workout <span>↗</span></button>
+        <div class="leg-options hidden" id="legOptions">
+          <button class="btn secondary wide" id="legDone">I trained Legs</button>
+          <button class="link-btn" id="legSkip">Skip Legs for now</button>
+        </div>
+        <div class="rest-options hidden" id="restOptions">
+          <button class="btn primary wide" id="completeRest">Confirm rest day <span>✓</span></button>
+          <small>After today, Chest & Back is next.</small>
+        </div>
+        <div class="card-decoration"></div>
+      </article>
+
+      <button class="nudge hidden" id="backupNudge">💾 It has been a week. Tap to save a backup of your workouts.</button>
+      <div class="tiles" id="tiles"></div>
+      <article class="coach-card" id="coachCard"></article>
+      <div class="section-title"><div><span class="eyebrow">THIS WEEK</span><h3>Challenges</h3></div><span class="subtle" id="chalCount"></span></div>
+      <div class="challenges" id="challenges"></div>
+      <article class="boss-card" id="bossCard"></article>
+      <div class="section-title"><div><span class="eyebrow">THE BIG PICTURE</span><h3>Your overview</h3></div><span class="subtle" id="todayDate"></span></div>
+      <div class="metric-grid home-metrics">
+        <div class="metric"><span class="metric-icon">▤</span><small>SESSIONS</small><strong id="homeSessions">0</strong><label>Logged workouts</label></div>
+        <div class="metric secondary-metric"><span class="metric-icon">↗</span><small>TOTAL LIFTED</small><strong id="homeVolume">0 <i>kg</i></strong><label>Weight × reps, all workouts</label></div>
+        <div class="metric"><span class="metric-icon">♛</span><small>PERSONAL RECORDS</small><strong id="homeRecords">0</strong><label>Heaviest lift per exercise</label></div>
+        <div class="metric secondary-metric"><span class="metric-icon">⚡</span><small>TRAINING DAYS</small><strong id="homeDays">0</strong><label>Unique dates logged</label></div>
+      </div>
+      <div class="section-title"><div><span class="eyebrow">LATEST ENTRY</span><h3>Recent session</h3></div><button class="link-btn" data-go="historyScreen">See history →</button></div>
+      <div class="recent-box" id="recentBox"><div class="empty">Your first workout will show up here.</div></div>
+    </section>
+
+    <section class="screen" id="warmupScreen">
+      <div class="screen-head no-back"><div><span class="eyebrow">BEFORE YOU LIFT</span><h2 id="wuTitle">Warm-up</h2></div><span class="head-symbol">🔥</span></div>
+      <div id="wuBody"></div>
+    </section>
+    <section class="screen" id="workoutScreen">
+      <div class="screen-head"><button class="back" data-go="homeScreen">←</button><div><span class="eyebrow">IN PROGRESS</span><h2 id="workoutTitle">Chest & Back</h2></div><button class="round-btn" id="openRestTimer" aria-label="Rest timer">◷</button></div>
+      <div class="workout-meta">
+        <div class="progress-line"><span id="progressLabel">0 / 14 sets</span><b id="progressPct">0%</b></div>
+        <div class="track"><span id="progressFill"></span></div>
+        <div class="meta-bottom"><span id="elapsedTime">00:00 elapsed</span><button class="link-btn" id="sessionNoteBtn">＋ Session note</button></div>
+      </div>
+      <div id="exerciseGroups"></div>
+      <div class="finish-area"><button class="btn primary wide" id="finishBtn">Finish workout <span>✓</span></button><small>Changes save automatically, including unfinished sessions.</small><button class="link-btn" id="discardBtn">Discard this workout</button></div>
+    </section>
+
+    <section class="screen" id="historyScreen">
+      <div class="screen-head no-back"><div><span class="eyebrow">YOUR TRAINING TIMELINE</span><h2>History</h2></div><span class="head-symbol">◷</span></div>
+      <div class="filter-row"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="Chest & Back">Chest & Back</button><button class="filter" data-filter="Arms & Shoulders">Arms & Shoulders</button><button class="filter" data-filter="Legs">Legs</button></div><p class="helper-line">Tap a session to see its details. You can correct an old entry if needed.</p>
+      <div id="historyItems" class="list-stack"></div>
+    </section>
+
+    <section class="screen" id="statsScreen">
+      <div class="screen-head no-back"><div><span class="eyebrow">MEASURE WHAT MATTERS</span><h2>Progress</h2></div><span class="head-symbol">⌁</span></div>
+      <div class="metric-grid two">
+        <div class="metric"><small>TOTAL LIFTED</small><strong id="statsVolume">0 kg</strong><label>All completed sets</label></div>
+        <div class="metric"><small>COMPLETED SETS</small><strong id="statsSets">0</strong><label>Logged sets</label></div>
+      </div>
+      <article class="panel grade-card" id="gradeCard"></article>
+      <article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">STRENGTH</span><h3>Estimated max lift</h3></div></div><p class="coach-sub">The heaviest weight you could lift once, guessed from your sets. Works best with 1 to 10 reps. Only test a real max with a spotter.</p><div class="weigh"><input id="maxW" type="number" inputmode="decimal" placeholder="Weight (kg)"><input id="maxR" type="number" inputmode="numeric" placeholder="Reps"></div><div id="maxOut"></div><h4>Your exercises</h4><div id="maxList" class="record-list"></div></article>
+      <article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">COLLECTION</span><h3>Badges</h3></div><span class="subtle" id="badgeCount"></span></div><div class="badge-grid" id="badgeGrid"></div></article>
+      <div class="metric-grid two"><div class="metric"><small>CURRENT STREAK</small><strong id="streakCur">0</strong><label>Workouts in a row (max 2 rest days between)</label></div><div class="metric"><small>BEST STREAK</small><strong id="streakBest">0</strong><label>Longest run so far</label></div></div>
+      <article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">TRAINING LOAD</span><h3>Weight lifted per session</h3></div><span class="subtle">Last 8 sessions</span></div><div class="chart" id="volumeChart"><div class="empty">Log sessions to build your chart.</div></div></article>
+      <article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">BEST PERFORMANCE</span><h3>Personal records</h3></div></div><div id="recordsList" class="record-list"><div class="empty">Your records will appear here.</div></div></article>
+      <article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">EXERCISE DEEP DIVE</span><h3>Weight history</h3></div></div><select id="exercisePicker" class="select"></select><div id="exerciseTrend" class="trend-list"><div class="empty">Choose an exercise.</div></div></article>
+      <article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">MUSCLE GROUPS</span><h3>Work done per muscle</h3></div></div><div id="muscleStats" class="record-list"></div></article>
+      <article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">SMART NEXT STEP</span><h3>Next session suggestions</h3></div></div><div id="suggestions" class="suggestions"><div class="empty">Log a few workouts to receive suggestions.</div></div></article>
+    </section>
+
+    <section class="screen" id="calendarScreen">
+      <div class="screen-head no-back"><div><span class="eyebrow">CONSISTENCY OVER TIME</span><h2>Calendar</h2></div><span class="head-symbol">▦</span></div>
+      <article class="panel calendar-panel"><div class="calendar-head"><button class="round-btn" id="prevMonth">‹</button><h3 id="monthLabel"></h3><button class="round-btn" id="nextMonth">›</button></div><div class="calendar-grid" id="calendarGrid"></div><div class="calendar-legend"><span><i class="dot-workout"></i> Workout</span><span><i class="dot-rest"></i> Rest / no session</span></div></article>
+      <article class="panel heat-panel"><div class="panel-heading"><div><span class="eyebrow">LAST 6 MONTHS</span><h3>Your training map</h3></div></div><div class="heat-months" id="heatMonths"></div><div class="heat" id="heatGrid"></div><p class="coach-sub" id="heatInfo"></p><div class="heat-legend"><i class="l0"></i> none <i class="rest"></i> rest <i class="l1"></i><i class="l2"></i><i class="l3"></i> heavier</div></article>
+      <div class="section-title"><div><span class="eyebrow">WEEKLY RECAP</span><h3>This week</h3></div></div><div class="metric-grid two" id="weeklyMetrics"></div>
+      <article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">WEEKLY REPORT</span><h3>Training summary</h3></div></div><div id="weeklyReport" class="report-text"></div></article>
+    </section>
+
+    <section class="screen" id="moreScreen">
+      <div class="screen-head no-back"><div><span class="eyebrow">PERSONALIZE YOUR TRACKER</span><h2>More</h2></div><span class="head-symbol">⚙</span></div>
+      <article class="panel setting-panel">
+        <div class="panel-heading"><div><span class="eyebrow">YOUR DATA</span><h3>Backup & restore</h3></div></div>
+        <p>Workout data is stored on this device. Export a backup regularly. Import it to restore your sessions on this or another device.</p>
+        <button class="btn primary wide" id="exportReport">📄 Export readable report</button>
+        <p class="helper-line">Opens like a normal page in your browser. Easy to read and share.</p>
+        <button class="btn secondary wide" id="exportData">↓ Backup file (only for restoring)</button>
+        <label class="btn secondary wide upload-label">↑ Import backup<input type="file" id="importData" accept="application/json"></label>
+        <button class="btn secondary wide" id="restoreSafety">↺ Undo last import / reset</button>
+      </article>
+      <article class="panel setting-panel">
+        <div class="panel-heading"><div><span class="eyebrow">WORKOUT FLOW</span><h3>Quick settings</h3></div></div>
+        <label class="setting-row switch-row"><span><b>Auto-start rest timer</b><small>Shows a small rest bar after you mark a set complete (length: pick it from the ◷ button inside a workout)</small></span><input id="autoRestTimer" type="checkbox"></label>
+        <label class="setting-row switch-row"><span><b>Animations</b><small>Turn off if your phone feels slow</small></span><input id="animToggle" type="checkbox"></label>
+        <label class="setting-row switch-row"><span><b>Sounds and vibration</b><small>Beeps and buzzes for sets, rest end and records</small></span><input id="sfxToggle" type="checkbox"></label>
+        <label class="setting-row switch-row"><span><b>Warm-up before workouts</b><small>Shows the warm-up guide when you tap Start workout</small></span><input id="warmToggle" type="checkbox"></label>
+      </article>
+      <article class="panel setting-panel hidden">
+        <div class="panel-heading"><div><span class="eyebrow">TRAINING TOOLS</span><h3>Personal details</h3></div></div>
+        <button class="setting-row" id="bodyMeasureBtn"><span><b>Body measurements</b><small>Optional measurements log</small></span><span>→</span></button>
+        <button class="setting-row" id="customExerciseBtn"><span><b>Custom exercises</b><small>Add exercises to your routine</small></span><span>→</span></button>
+        <button class="setting-row" id="reorderBtn"><span><b>Exercise order</b><small>Change the order of exercises</small></span><span>→</span></button>
+        <button class="setting-row" id="reportBtn"><span><b>Weekly report</b><small>Review your recent training</small></span><span>→</span></button>
+      </article>
+      <article class="panel setting-panel">
+        <div class="panel-heading"><div><span class="eyebrow">WORKOUT CYCLE</span><h3>How your split works</h3></div></div>
+        <p>Chest & Back → Arms & Shoulders → Legs (optional). If you train Legs, the following day is a rest day. If you skip Legs, that day is your rest day. Chest & Back follows the rest day.</p>
+        <button class="btn secondary wide" id="resetCycle">Reset next workout to Chest & Back</button>
+      </article>
+      <article class="panel setting-panel danger-panel">
+        <h3>Delete data</h3><p>Use these when you finish testing and want a clean start. You can save a backup first, and the undo button above brings it back.</p><button class="btn danger wide" id="wipeWorkouts">🗑 Delete all workouts only</button><p class="helper-line">Keeps your name, weight and goal. The cycle goes back to Chest &amp; Back.</p><button class="btn danger wide" id="clearAll">⚠ Delete everything and start over</button><p class="helper-line">Also deletes your details. You will see the welcome screen again.</p>
+      </article>
+      <button class="btn secondary wide" id="editProfile" style="margin:12px 0">✎ Edit my details (weight, goal...)</button>
+      <button class="btn secondary wide" id="shareApp" style="margin-bottom:12px">📤 Share REPLOG with a friend</button>
+      <details class="panel setting-panel glossary"><summary>❓ What do these words mean?</summary><dl><dt>Set</dt><dd>One round of an exercise, for example 10 lifts in a row. Then you rest.</dd><dt>Reps</dt><dd>How many times you lift in one set.</dd><dt>Total lifted</dt><dd>Weight × reps for every set, added together. 50 kg × 10 reps = 500 kg. If this number grows over the weeks, you are getting stronger.</dd><dt>Personal record (PR)</dt><dd>The heaviest weight you have ever lifted in an exercise.</dd><dt>Work done per muscle</dt><dd>How much total weight each body part has lifted. Helps you see if you are ignoring one.</dd><dt>Streak</dt><dd>Workouts in a row without a long break (up to 2 rest days between).</dd><dt>Rest day</dt><dd>A day off. Muscles grow while you rest, so it is part of the plan.</dd><dt>Cycle</dt><dd>Your order: Chest & Back, then Arms & Shoulders, then Legs (optional), then rest. It does not depend on the day of the week.</dd><dt>Calories and protein</dt><dd>Calories are the energy you get from food. Protein is what muscles are built from.</dd></dl></details>
+      <div class="about"><span class="brand-icon">R</span><b>REP<span class="accent">LOG</span></b><small>Version 4.2 · Free · Your data stays on this device. Everyone who installs REPLOG gets their own private copy.</small></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav active" data-screen="homeScreen"><span>⌂</span><small>Home</small></button>
+    <button class="nav" data-screen="historyScreen"><span>▤</span><small>History</small></button>
+    <button class="nav" data-screen="statsScreen"><span>⌁</span><small>Progress</small></button>
+    <button class="nav" data-screen="calendarScreen"><span>▦</span><small>Calendar</small></button>
+    <button class="nav" data-screen="moreScreen"><span>⋯</span><small>More</small></button>
+  </nav>
+</div>
+
+<div class="modal hidden" id="warmModal"><div class="scrim" data-close="warmModal"></div><div class="modal-card"><button class="modal-x" data-close="warmModal">×</button><span class="eyebrow">WARM-UP SET</span><h3 id="warmName"></h3><label class="field-label">Weight you plan to use (kg)<input id="warmIn" type="number" inputmode="decimal" step="0.5"></label><div id="warmList"></div><div id="warmVid" class="wu-link"></div></div></div>
+<div class="modal hidden" id="waterModal"><div class="scrim" data-close="waterModal"></div><div class="modal-card"><button class="modal-x" data-close="waterModal">×</button><span class="eyebrow">STAY HYDRATED</span><h3>Water</h3><div id="waterBody"></div></div></div>
+<div class="modal hidden" id="sleepModal"><div class="scrim" data-close="sleepModal"></div><div class="modal-card"><button class="modal-x" data-close="sleepModal">×</button><span class="eyebrow">RECOVERY</span><h3>Sleep and soreness</h3><div id="sleepBody"></div></div></div>
+<div class="modal hidden" id="wipeModal"><div class="scrim" data-close="wipeModal"></div><div class="modal-card"><button class="modal-x" data-close="wipeModal">×</button><span class="eyebrow">CAREFUL</span><h3 id="wipeTitle"></h3><p id="wipeText"></p><button class="btn secondary wide" id="wipeBackup">↓ Save a backup file first</button><p class="helper-line" id="wipeBackupDone"></p><div class="modal-actions"><button class="btn secondary" data-close="wipeModal">Cancel</button><button class="btn danger" id="wipeGo">Delete now</button></div></div></div>
+<div class="onboard hidden" id="onboard"><div class="ob-inner"><button class="link-btn hidden" id="obClose">✕ Close</button><div class="brand-icon big">R</div><h1 id="obTitle">Welcome to <em>REPLOG</em></h1><p class="ob-sub">Tell me about you once. I use it to work out your calories, protein and whether you are on the right track. It stays on your phone only.</p>
+<label class="field-label">Your name<input id="obName" maxlength="30" autocomplete="off"></label>
+<div class="field-label">I am<div class="ob-choices" id="obSex"><button data-v="male">Male</button><button data-v="female">Female</button></div></div>
+<div class="form-grid"><label class="field-label">Age<input id="obAge" type="number" inputmode="numeric"></label><label class="field-label">Height (cm)<input id="obHeight" type="number" inputmode="decimal"></label></div>
+<label class="field-label">Weight now (kg)<input id="obWeight" type="number" inputmode="decimal" step="0.1"></label>
+<div class="field-label">My goal<div class="ob-choices col" id="obGoal"><button data-v="build"><b>Build muscle</b><small>Get bigger and stronger</small></button><button data-v="lose"><b>Lose fat</b><small>Get leaner and keep muscle</small></button><button data-v="maintain"><b>Stay fit</b><small>Keep what I have</small></button></div></div>
+<p class="ob-err" id="obErr"></p><button class="btn primary wide" id="obSave">Let's go ↗</button><small class="ob-note">Estimates only, not medical advice. Nothing leaves this device.</small></div></div>
+<div class="rest-bar hidden" id="restBar"><button id="restBarOpen">◷ REST <b id="restBarTime">01:30</b></button><button id="restBarSkip">Skip</button></div>
+<div class="toast" id="toast"></div>
+<div class="modal hidden" id="timerModal"><div class="scrim" data-close="timerModal"></div><div class="modal-card"><button class="modal-x" data-close="timerModal">×</button><span class="eyebrow">RECOVERY MODE</span><h3>Rest timer</h3><div class="timer-readout" id="timerReadout">01:30</div><div class="timer-options"><button data-time="60">60s</button><button class="chosen" data-time="90">90s</button><button data-time="120">120s</button><button data-time="180">180s</button></div><div class="modal-actions"><button class="btn secondary" id="timerReset">Reset</button><button class="btn primary" id="timerToggle">Start</button></div></div></div>
+
+<div class="modal hidden" id="finishModal"><div class="scrim" data-close="finishModal"></div><div class="modal-card"><button class="modal-x" data-close="finishModal">×</button><span class="eyebrow">SESSION COMPLETE</span><h3>Wrap it up?</h3><p>Your completed sets will be added to your history.</p><label class="field-label">Session note (optional)<textarea id="finishNote" rows="3" placeholder="How did the workout feel?"></textarea></label><div class="modal-actions"><button class="btn secondary" data-close="finishModal">Keep training</button><button class="btn primary" id="confirmFinish">Save session</button></div></div></div>
+
+<div class="modal hidden" id="editSessionModal"><div class="scrim" data-close="editSessionModal"></div><div class="modal-card edit-session-card"><button class="modal-x" data-close="editSessionModal">×</button><span class="eyebrow">HISTORY</span><h3>Edit saved session</h3><div id="editSessionFields"></div><div class="modal-actions"><button class="btn secondary" data-close="editSessionModal">Cancel</button><button class="btn primary" id="saveSessionEdit">Save changes</button></div></div></div>
+
+<div class="modal hidden" id="measureModal"><div class="scrim" data-close="measureModal"></div><div class="modal-card"><button class="modal-x" data-close="measureModal">×</button><span class="eyebrow">OPTIONAL TRACKING</span><h3>Body measurements</h3><p>Only record what you want to track. These are optional and separate from workout performance.</p><div class="form-grid"><label class="field-label">Date<input id="measureDate" type="date"></label><label class="field-label">Body weight (kg)<input id="measureWeight" type="number" min="0" step="0.1" placeholder="Optional"></label><label class="field-label">Chest (cm)<input id="measureChest" type="number" min="0" step="0.1" placeholder="Optional"></label><label class="field-label">Arm (cm)<input id="measureArm" type="number" min="0" step="0.1" placeholder="Optional"></label><label class="field-label">Waist (cm)<input id="measureWaist" type="number" min="0" step="0.1" placeholder="Optional"></label></div><div class="modal-actions"><button class="btn secondary" data-close="measureModal">Cancel</button><button class="btn primary" id="saveMeasure">Save entry</button></div><div id="measureHistory" class="measure-history"></div></div></div>
+
+<div class="modal hidden" id="customModal"><div class="scrim" data-close="customModal"></div><div class="modal-card"><button class="modal-x" data-close="customModal">×</button><span class="eyebrow">MAKE IT YOURS</span><h3>Add an exercise</h3><label class="field-label">Exercise name<input id="customName" maxlength="50" placeholder="e.g. Cable Fly"></label><label class="field-label">Muscle group<select id="customGroup"><option>Chest</option><option>Back</option><option>Shoulders</option><option>Triceps</option><option>Biceps</option><option>Legs</option></select></label><div class="modal-actions"><button class="btn secondary" data-close="customModal">Cancel</button><button class="btn primary" id="saveCustom">Add exercise</button></div></div></div>
+
+<div class="modal hidden" id="reorderModal"><div class="scrim" data-close="reorderModal"></div><div class="modal-card"><button class="modal-x" data-close="reorderModal">×</button><span class="eyebrow">CUSTOMIZE YOUR SPLIT</span><h3>Exercise order</h3><p>Use the arrows to move an exercise up or down within its muscle group.</p><div id="reorderList" class="reorder-list"></div><button class="btn primary wide" data-close="reorderModal">Done</button></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
