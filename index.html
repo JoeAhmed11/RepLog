@@ -39,7 +39,7 @@
         </div>
         <div class="rest-options hidden" id="restOptions">
           <button class="btn primary wide" id="completeRest">Confirm rest day <span>✓</span></button>
-          <small>After today, Chest & Back is next.</small>
+          <small id="restNext">After today, your next day follows.</small>
         </div>
         <div class="card-decoration"></div>
       </article>
@@ -78,7 +78,7 @@
 
     <section class="screen" id="historyScreen">
       <div class="screen-head no-back"><div><span class="eyebrow">YOUR TRAINING TIMELINE</span><h2>History</h2></div><span class="head-symbol">◷</span></div>
-      <div class="filter-row"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="Chest & Back">Chest & Back</button><button class="filter" data-filter="Arms & Shoulders">Arms & Shoulders</button><button class="filter" data-filter="Legs">Legs</button></div><p class="helper-line">Tap a session to see its details. You can correct an old entry if needed.</p>
+      <div class="filter-row" id="filterRow"></div><p class="helper-line">Tap a session to see its details. You can correct an old entry if needed.</p>
       <div id="historyItems" class="list-stack"></div>
     </section>
 
@@ -133,17 +133,20 @@
         <button class="setting-row" id="reportBtn"><span><b>Weekly report</b><small>Review your recent training</small></span><span>→</span></button>
       </article>
       <article class="panel setting-panel">
-        <div class="panel-heading"><div><span class="eyebrow">WORKOUT CYCLE</span><h3>How your split works</h3></div></div>
-        <p>Chest & Back → Arms & Shoulders → Legs (optional). If you train Legs, the following day is a rest day. If you skip Legs, that day is your rest day. Chest & Back follows the rest day.</p>
-        <button class="btn secondary wide" id="resetCycle">Reset next workout to Chest & Back</button>
+        <div class="panel-heading"><div><span class="eyebrow">YOUR TRAINING PLAN</span><h3 id="planTitle">My plan</h3></div></div>
+        <p id="planSummary"></p>
+        <p class="helper-line">REPLOG goes through your days in this order. It does not depend on the day of the week.</p>
+        <button class="btn primary wide" id="editPlan">✎ Edit my plan (days, exercises, sets)</button>
+        <button class="btn secondary wide" id="changePlan">⇄ Pick a different plan</button>
+        <button class="btn secondary wide" id="resetCycle">Reset next workout to the first day</button>
       </article>
       <article class="panel setting-panel danger-panel">
-        <h3>Delete data</h3><p>Use these when you finish testing and want a clean start. You can save a backup first, and the undo button above brings it back.</p><button class="btn danger wide" id="wipeWorkouts">🗑 Delete all workouts only</button><p class="helper-line">Keeps your name, weight and goal. The cycle goes back to Chest &amp; Back.</p><button class="btn danger wide" id="clearAll">⚠ Delete everything and start over</button><p class="helper-line">Also deletes your details. You will see the welcome screen again.</p>
+        <h3>Delete data</h3><p>Use these when you finish testing and want a clean start. You can save a backup first, and the undo button above brings it back.</p><button class="btn danger wide" id="wipeWorkouts">🗑 Delete all workouts only</button><p class="helper-line">Keeps your name, weight and goal. The workout order goes back to the first day of your plan. Your plan stays.</p><button class="btn danger wide" id="clearAll">⚠ Delete everything and start over</button><p class="helper-line">Also deletes your details. You will see the welcome screen again.</p>
       </article>
       <button class="btn secondary wide" id="editProfile" style="margin:12px 0">✎ Edit my details (weight, goal...)</button>
       <button class="btn secondary wide" id="shareApp" style="margin-bottom:12px">📤 Share REPLOG with a friend</button>
-      <details class="panel setting-panel glossary"><summary>❓ What do these words mean?</summary><dl><dt>Set</dt><dd>One round of an exercise, for example 10 lifts in a row. Then you rest.</dd><dt>Reps</dt><dd>How many times you lift in one set.</dd><dt>Total lifted</dt><dd>Weight × reps for every set, added together. 50 kg × 10 reps = 500 kg. If this number grows over the weeks, you are getting stronger.</dd><dt>Personal record (PR)</dt><dd>The heaviest weight you have ever lifted in an exercise.</dd><dt>Work done per muscle</dt><dd>How much total weight each body part has lifted. Helps you see if you are ignoring one.</dd><dt>Streak</dt><dd>Workouts in a row without a long break (up to 2 rest days between).</dd><dt>Rest day</dt><dd>A day off. Muscles grow while you rest, so it is part of the plan.</dd><dt>Cycle</dt><dd>Your order: Chest & Back, then Arms & Shoulders, then Legs (optional), then rest. It does not depend on the day of the week.</dd><dt>Calories and protein</dt><dd>Calories are the energy you get from food. Protein is what muscles are built from.</dd></dl></details>
-      <div class="about"><span class="brand-icon">R</span><b>REP<span class="accent">LOG</span></b><small>Version 4.2 · Free · Your data stays on this device. Everyone who installs REPLOG gets their own private copy.</small></div>
+      <details class="panel setting-panel glossary"><summary>❓ What do these words mean?</summary><dl><dt>Set</dt><dd>One round of an exercise, for example 10 lifts in a row. Then you rest.</dd><dt>Reps</dt><dd>How many times you lift in one set.</dd><dt>Total lifted</dt><dd>Weight × reps for every set, added together. 50 kg × 10 reps = 500 kg. If this number grows over the weeks, you are getting stronger.</dd><dt>Personal record (PR)</dt><dd>The heaviest weight you have ever lifted in an exercise.</dd><dt>Work done per muscle</dt><dd>How much total weight each body part has lifted. Helps you see if you are ignoring one.</dd><dt>Streak</dt><dd>Workouts in a row without a long break (up to 2 rest days between).</dd><dt>Rest day</dt><dd>A day off. Muscles grow while you rest, so it is part of the plan.</dd><dt>Plan</dt><dd>Your list of workout days, in order (for example Push, Pull, Legs). REPLOG goes to the next day after you finish one. It does not depend on the day of the week. You can change it any time in More.</dd><dt>Target reps</dt><dd>The number of reps your plan suggests, for example 8-12. It is only a guide.</dd><dt>Calories and protein</dt><dd>Calories are the energy you get from food. Protein is what muscles are built from.</dd></dl></details>
+      <div class="about"><span class="brand-icon">R</span><b>REP<span class="accent">LOG</span></b><small>Version 5.0 · Free · Your data stays on this device. Everyone who installs REPLOG gets their own private copy.</small></div>
     </section>
   </main>
 
@@ -167,6 +170,10 @@
 <label class="field-label">Weight now (kg)<input id="obWeight" type="number" inputmode="decimal" step="0.1"></label>
 <div class="field-label">My goal<div class="ob-choices col" id="obGoal"><button data-v="build"><b>Build muscle</b><small>Get bigger and stronger</small></button><button data-v="lose"><b>Lose fat</b><small>Get leaner and keep muscle</small></button><button data-v="maintain"><b>Stay fit</b><small>Keep what I have</small></button></div></div>
 <p class="ob-err" id="obErr"></p><button class="btn primary wide" id="obSave">Let's go ↗</button><small class="ob-note">Estimates only, not medical advice. Nothing leaves this device.</small></div></div>
+<div class="onboard hidden" id="planPick"><div class="ob-inner"><button class="link-btn hidden" id="ppClose">✕ Close</button><div class="brand-icon big">R</div><h1>Choose your <em>training plan</em></h1><p class="ob-sub">Pick the way you train. You can change every day and exercise later in More, so nothing here is final.</p><div id="ppList"></div></div></div>
+
+<div class="onboard hidden" id="planEdit"><div class="ob-inner"><span class="eyebrow">YOUR TRAINING PLAN</span><h1>Edit <em>my plan</em></h1><div id="peBody"></div></div></div>
+
 <div class="rest-bar hidden" id="restBar"><button id="restBarOpen">◷ REST <b id="restBarTime">01:30</b></button><button id="restBarSkip">Skip</button></div>
 <div class="toast" id="toast"></div>
 <div class="modal hidden" id="timerModal"><div class="scrim" data-close="timerModal"></div><div class="modal-card"><button class="modal-x" data-close="timerModal">×</button><span class="eyebrow">RECOVERY MODE</span><h3>Rest timer</h3><div class="timer-readout" id="timerReadout">01:30</div><div class="timer-options"><button data-time="60">60s</button><button class="chosen" data-time="90">90s</button><button data-time="120">120s</button><button data-time="180">180s</button></div><div class="modal-actions"><button class="btn secondary" id="timerReset">Reset</button><button class="btn primary" id="timerToggle">Start</button></div></div></div>
